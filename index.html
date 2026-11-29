@@ -1,1 +1,146 @@
-<h1 style="color: orange;">VOLLEY PLAN DZIAŁA! 🏐</h1>
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VOLLEY PLAN</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101014;color:white;font-family:Arial,sans-serif;padding:18px 18px 90px}
+h1{color:#ff7920;margin-bottom:5px}
+p{color:#aaa}
+.hero{background:linear-gradient(135deg,#ff7920,#a33100);padding:24px;border-radius:20px;margin:20px 0}
+.hero p{color:white}
+.card{background:#202027;border-radius:16px;padding:18px;margin:12px 0}
+button,select{background:#292930;color:white;border:0;padding:13px;border-radius:12px;font-size:15px}
+button{cursor:pointer}
+.active{background:#ff7920;color:white}
+nav{position:fixed;bottom:0;left:0;width:100%;display:flex;justify-content:space-around;background:#19191f;padding:12px 5px}
+label{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #333}
+input{width:22px;height:22px;accent-color:#ff7920}
+progress{width:100%;height:18px;accent-color:#ff7920}
+small{color:#aaa}
+</style>
+</head>
+<body>
+
+<h1>🏐 VOLLEY PLAN</h1>
+<small>HAIKYUU EDITION • KARASUNO</small>
+
+<div id="app"></div>
+
+<nav>
+<button onclick="home()">🏠 Start</button>
+<button onclick="training()">🏐 Trening</button>
+<button onclick="stats()">📊 Postęp</button>
+</nav>
+
+<script>
+const app=document.getElementById("app");
+let saved={};
+try{
+saved=JSON.parse(localStorage.getItem("volley")||"{}");
+}catch(e){}
+let week=1;
+let type=0;
+
+const names=["🏋️ Siłownia","🏠 Dom","🏐 Technika"];
+
+const exercises=[
+[
+"Bieżnia – 5-8 min",
+"Leg Press – 2 × 12",
+"Lat Pulldown – 2 × 12",
+"Leg Curl – 2 × 12",
+"Unoszenie nóg – 2 × 6-10",
+"Seated Cable Row – 2 × 10-12",
+"Shoulder Press – 2 × 10-12"
+],
+[
+"Przysiady – 2 × 12",
+"Pompki – 2 × 5-10",
+"Wspięcia na palce – 2 × 15",
+"Glute Bridge – 2 × 12",
+"Plank – 2 × 20 s"
+],
+[
+"Odbicia górne – 3 min",
+"Odbicia dolne – 3 min",
+"Wystawianie w leżeniu – 3 min",
+"Odbicia naprzemienne – 3 min",
+"Kroki do ataku – 5 powtórzeń"
+]
+];
+
+function home(){
+app.innerHTML=`
+<div class="hero">
+<small style="color:white">KARASUNO • #10</small>
+<h2>FLY HIGH! 🏐</h2>
+<p>Każdy mały krok przybliża Cię do celu.</p>
+</div>
+<h2>Twój trening</h2>
+${names.map((n,i)=>`
+<div class="card" onclick="type=${i};training()">
+<h2>${n}</h2>
+<small>Otwórz ćwiczenia →</small>
+</div>`).join("")}
+<div class="card">
+<h3>💡 Regeneracja</h3>
+<p>Odpoczywaj między treningami siłowymi. Ćwicz spokojnie i dbaj o technikę.</p>
+</div>`;
+}
+
+function training(){
+app.innerHTML=`
+<h2>Plan treningowy</h2>
+<select onchange="week=Number(this.value);training()">
+${[1,2,3,4].map(w=>`
+<option value="${w}" ${week===w?"selected":""}>Tydzień ${w}</option>`).join("")}
+</select>
+<div class="card">
+${names.map((n,i)=>`
+<button class="${type===i?"active":""}" onclick="type=${i};training()">${n}</button>`).join("")}
+</div>
+<div class="card">
+<h2>${names[type]}</h2>
+${exercises[type].map((e,i)=>{
+let key=week+"-"+type+"-"+i;
+return `<label>
+<input type="checkbox" ${saved[key]?"checked":""}
+onchange="save('${key}',this.checked)">
+${e}</label>`;
+}).join("")}
+</div>
+<p>Wykonuj ćwiczenia w swoim tempie. Nie musisz zaliczać wszystkich pozycji.</p>`;
+}
+
+function save(key,value){
+saved[key]=value;
+try{
+localStorage.setItem("volley",JSON.stringify(saved));
+}catch(e){}
+}
+
+function stats(){
+let count=Object.values(saved).filter(Boolean).length;
+let total=4*exercises.reduce((a,b)=>a+b.length,0);
+app.innerHTML=`
+<div class="card">
+<h2>📊 Twój postęp</h2>
+<h1>${count}</h1>
+<p>Odznaczone ćwiczenia</p>
+<progress value="${count}" max="${total}"></progress>
+</div>
+<div class="hero">
+<h2>Nie porównuj się z innymi.</h2>
+<p>Rozwijaj swoje umiejętności we własnym tempie!</p>
+</div>
+<button onclick="if(confirm('Usunąć postępy?')){saved={};localStorage.removeItem('volley');stats()}">Resetuj postępy</button>`;
+}
+
+home();
+</script>
+</body>
+</html>
